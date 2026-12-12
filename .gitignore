@@ -1,0 +1,15 @@
+# Build artifacts (hundreds of MB)
+.build/
+.build-logs/
+
+# Not part of the source backup: upstream reference copies and web UI sources
+embedded_resources/
+unsupported_sources/
+
+# Editor / OS junk
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+*.bak
+*.orig

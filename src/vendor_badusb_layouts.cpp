@@ -1,0 +1,15 @@
+// Keyboard layout tables from Bad_Usb_Lib. Each file defines one distinct
+// PROGMEM array, so they can share a single translation unit.
+#include "../libraries/Bad_Usb_Lib/KeyboardLayout_en_US.cpp"
+#include "../libraries/Bad_Usb_Lib/KeyboardLayout_en_UK.cpp"
+#include "../libraries/Bad_Usb_Lib/KeyboardLayout_da_DK.cpp"
+#include "../libraries/Bad_Usb_Lib/KeyboardLayout_de_DE.cpp"
+#include "../libraries/Bad_Usb_Lib/KeyboardLayout_es_ES.cpp"
+#include "../libraries/Bad_Usb_Lib/KeyboardLayout_fr_FR.cpp"
+#include "../libraries/Bad_Usb_Lib/KeyboardLayout_hu_HU.cpp"
+#include "../libraries/Bad_Usb_Lib/KeyboardLayout_it_IT.cpp"
+#include "../libraries/Bad_Usb_Lib/KeyboardLayout_pt_BR.cpp"
+#include "../libraries/Bad_Usb_Lib/KeyboardLayout_pt_PT.cpp"
+#include "../libraries/Bad_Usb_Lib/KeyboardLayout_si_SI.cpp"
+#include "../libraries/Bad_Usb_Lib/KeyboardLayout_sv_SE.cpp"
+#include "../libraries/Bad_Usb_Lib/KeyboardLayout_tr_TR.cpp"
