@@ -277,16 +277,22 @@ sections_local.ld         same file, kept as an explicit copy
 src/                      firmware sources
 include/                  headers, including the generated include/webFiles.h
 libraries/                bundled libraries used by the sketch
+original_modules/         original Bruce module sources, kept for reference (not compiled)
 embedded_resources/       web UI sources (not needed for a build — webFiles.h is committed)
 unsupported_sources/      reference copies of upstream libraries / original Bruce (not compiled)
 ```
 
 `.build/`, `.build-logs/`, `embedded_resources/` and `unsupported_sources/` are not tracked.
+`original_modules/` **is** tracked: it archives every upstream module (`core/`, `modules/`) that this
+port does not compile, so no source is lost. It lives outside `src/`, therefore Arduino never
+builds it.
 
 ## Credits and license
 
 - Based on **Bruce** by pr3y and contributors — <https://github.com/pr3y/Bruce>.
 - JavaScript engine: **mquickjs** — <https://github.com/BruceDevices/mquickjs>.
+- Porting, tuning and debugging were assisted by AI tools: **OpenCode** (agent harness),
+  **DeepSeek** (model) and **Codex**.
 - The project is distributed under the **GNU AGPL-3.0** (see `LICENSE`), inherited from Bruce.
   Private backups are fine; if you distribute binaries based on this code, the AGPL requires
   making the corresponding source available.
