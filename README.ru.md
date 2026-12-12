@@ -1,5 +1,8 @@
 # BruceESP32 — прошивка Bruce в виде скетча Arduino
 
+> **Форк [pr3y/Bruce](https://github.com/pr3y/Bruce)** — это аппаратно-специфичный порт Bruce
+> (ESP32 DevKit + ST7789), а не самостоятельный проект.
+
 [English](README.md) | **Русский**
 
 Персональный порт мультитула [Bruce](https://github.com/pr3y/Bruce), который собирается как

@@ -1,5 +1,8 @@
 # BruceESP32 — Bruce firmware as an Arduino sketch
 
+> **Forked from [pr3y/Bruce](https://github.com/pr3y/Bruce)** — this repository is a
+> hardware-specific port of Bruce (ESP32 DevKit + ST7789), not a standalone project.
+
 **English** | [Русский](README.ru.md)
 
 A personal port of the [Bruce](https://github.com/pr3y/Bruce) multi-tool firmware that builds as a
