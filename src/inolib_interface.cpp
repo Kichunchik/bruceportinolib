@@ -26,34 +26,15 @@ bool bootLongPressSent = false;
 unsigned long bootDownAt = 0;
 
 void sendKeyEvent(int index) {
-    // The pin order is physical: left, top, right, bottom. Rotate its logical
-    // direction with the landscape display so the controls stay intuitive.
-    switch (bruceConfigPins.rotation & 0x03) {
-        case 1:
-            if (index == 0) DownPress = true;
-            else if (index == 1) PrevPress = true;
-            else if (index == 2) UpPress = true;
-            else NextPress = true;
-            break;
-        case 2:
-            if (index == 0) NextPress = true;
-            else if (index == 1) DownPress = true;
-            else if (index == 2) PrevPress = true;
-            else UpPress = true;
-            break;
-        case 3:
-            if (index == 0) DownPress = true;
-            else if (index == 1) PrevPress = true;
-            else if (index == 2) UpPress = true;
-            else NextPress = true;
-            break;
-        default:
-            if (index == 0) PrevPress = true;
-            else if (index == 1) UpPress = true;
-            else if (index == 2) NextPress = true;
-            else DownPress = true;
-            break;
-    }
+    // The six buttons are soldered around the display in fixed positions, so
+    // their direction is absolute: left stays left, top stays up and so on.
+    // Upstream rotated the mapping together with the display, which only makes
+    // sense when the whole button cross turns with the screen. Doing that here
+    // made every button act as its 90-degree neighbour.
+    if (index == 0) PrevPress = true;
+    else if (index == 1) UpPress = true;
+    else if (index == 2) NextPress = true;
+    else DownPress = true;
     AnyKeyPress = true;
     wakeUpScreen();
 }
