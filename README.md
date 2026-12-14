@@ -542,6 +542,17 @@ Check the backlight pin (GPIO17), the display CS/DC/RST pins and `rotation` in
 `build_opt.h`. A blank but lit panel usually means a wiring problem, not a
 software one.
 
+**No boot logo: only `Booting`, then the menu.**
+`Config → System → InstaBoot` is ON, which deliberately skips the whole boot
+animation. Turn it OFF. The first boot after this firmware also clears an
+InstaBoot value that noisy button wires may have toggled by accident (marker
+`/bootsplash.v1`), so the splash comes back once by itself.
+
+**The boot splash stays blank for several seconds.**
+The selected theme points at a `boot_img` file that is missing or cannot be
+decoded. The firmware now falls back to the built-in Bruce logo, but remove the
+broken file or turn the theme boot image off for a clean start.
+
 ---
 
 ## Repository layout

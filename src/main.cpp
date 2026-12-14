@@ -339,30 +339,35 @@ void boot_screen_anim() {
             if (boot_img > 0 && !drawn) {
                 tft.fillScreen(bruceConfig.bgColor);
                 if (boot_img == 5) {
-                    drawImg(
-                        *bruceConfig.themeFS(),
-                        bruceConfig.getThemeItemImg(bruceConfig.theme.paths.boot_img),
-                        0,
-                        0,
-                        true,
-                        3600
-                    );
+                    // A theme may advertise a boot image whose file is missing or
+                    // cannot be decoded (for example a GIF on a build without GIF
+                    // support). Falling back to the built-in Bruce logo keeps the
+                    // splash from staying blank.
+                    if (!drawImg(
+                            *bruceConfig.themeFS(),
+                            bruceConfig.getThemeItemImg(bruceConfig.theme.paths.boot_img),
+                            0,
+                            0,
+                            true,
+                            3600
+                        ))
+                        boot_img = 0;
                     Serial.println("Image from SD theme");
 #if !defined(BRUCE_INOLIB_BOARD)
                 } else if (boot_img == 1) {
-                    drawImg(SD, "/boot.jpg", 0, 0, true);
+                    if (!drawImg(SD, "/boot.jpg", 0, 0, true)) boot_img = 0;
                     Serial.println("Image from SD");
 #endif
                 } else if (boot_img == 2) {
-                    drawImg(LittleFS, "/boot.jpg", 0, 0, true);
+                    if (!drawImg(LittleFS, "/boot.jpg", 0, 0, true)) boot_img = 0;
                     Serial.println("Image from LittleFS");
 #if !defined(BRUCE_INOLIB_BOARD)
                 } else if (boot_img == 3) {
-                    drawImg(SD, "/boot.gif", 0, 0, true, 3600);
+                    if (!drawImg(SD, "/boot.gif", 0, 0, true, 3600)) boot_img = 0;
                     Serial.println("Image from SD");
 #endif
                 } else if (boot_img == 4) {
-                    drawImg(LittleFS, "/boot.gif", 0, 0, true, 3600);
+                    if (!drawImg(LittleFS, "/boot.gif", 0, 0, true, 3600)) boot_img = 0;
                     Serial.println("Image from LittleFS");
                 }
                 tft.drawPixel(0, 0, 0); // Forces back communication with TFT, to avoid ghosting

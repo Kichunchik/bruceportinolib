@@ -124,6 +124,24 @@ void _post_setup_gpio() {
         bruceConfigPins.sys_i2c = {(gpio_num_t)GPIO_NUM_NC, (gpio_num_t)GPIO_NUM_NC};
         bruceConfigPins.saveFile();
     }
+
+    // This board spent a while with noisy button wires, and phantom presses
+    // could flip "InstaBoot" on by accident. That setting skips the whole boot
+    // animation, so the device only showed the "Booting" text and jumped
+    // straight to the menu. Undo it exactly once: the marker file keeps a later
+    // deliberate choice intact.
+    static const char *kSplashMarker = "/bootsplash.v1";
+    if (!LittleFS.exists(kSplashMarker)) {
+        if (bruceConfig.instantBoot) {
+            bruceConfig.instantBoot = 0;
+            bruceConfig.saveFile();
+        }
+        File marker = LittleFS.open(kSplashMarker, FILE_WRITE);
+        if (marker) {
+            marker.print("1");
+            marker.close();
+        }
+    }
 }
 
 void _setBrightness(uint8_t percent) { hal_bright_set(kBacklightPin, percent); }
