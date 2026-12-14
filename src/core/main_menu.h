@@ -8,16 +8,20 @@
 #include "menu_items/ConfigMenu.h"
 #include "menu_items/FileMenu.h"
 #include "menu_items/IRMenu.h"
+#include "menu_items/NRF24Menu.h"
 #include "menu_items/OthersMenu.h"
+#include "menu_items/ScriptsMenu.h"
 #include "menu_items/WifiMenu.h"
 
 class MainMenu {
 public:
     FileMenu fileMenu;
+    ScriptsMenu scriptsMenu;
     BleMenu bleMenu;
     ClockMenu clockMenu;
     ConfigMenu configMenu;
     IRMenu irMenu;
+    NRF24Menu nrf24Menu;
     OthersMenu othersMenu;
     WifiMenu wifiMenu;
 

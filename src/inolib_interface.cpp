@@ -7,49 +7,23 @@
 #include "hal/bright/bright.h"
 
 namespace {
-constexpr int kTouchPins[4] = {13, 14, 27, 32}; // left, up, right, down
+// Physical left/up/right/down tactile buttons, then OK and Back.
+constexpr int kButtonPins[6] = {13, 14, 27, 32, 25, 33};
 constexpr int kBootPin = 0;
 constexpr int kIrTxPin = 26;
 constexpr int kBacklightPin = 17;
+constexpr unsigned long kDebounceMs = 25; // стабильность входа
 
-float touchBaseline[4] = {50, 50, 50, 50};
-uint8_t touchDebounce[4] = {0, 0, 0, 0};
-bool touchLatched[4] = {false, false, false, false};
-unsigned long touchReleasedAt[4] = {0, 0, 0, 0};
+struct ButtonState {
+    bool raw = false;     // last sample
+    bool stable = false;  // debounced state
+    unsigned long changedAt = 0;
+};
+ButtonState buttons[6];
+
 bool bootWasDown = false;
 bool bootLongPressSent = false;
 unsigned long bootDownAt = 0;
-
-int readTouchMedian(int pin) {
-    int samples[5];
-    for (int i = 0; i < 5; ++i) {
-        samples[i] = touchRead(pin);
-        delayMicroseconds(200);
-    }
-    for (int i = 1; i < 5; ++i) {
-        int value = samples[i];
-        int j = i - 1;
-        while (j >= 0 && samples[j] > value) {
-            samples[j + 1] = samples[j];
-            --j;
-        }
-        samples[j + 1] = value;
-    }
-    return samples[2];
-}
-
-void calibrateCapacitiveKeys() {
-    for (int i = 0; i < 4; ++i) {
-        uint32_t sum = 0;
-        int valid = 0;
-        for (int n = 0; n < 12; ++n) {
-            int value = readTouchMedian(kTouchPins[i]);
-            if (value > 5) { sum += value; ++valid; }
-            delay(5);
-        }
-        touchBaseline[i] = valid ? (float)sum / valid : 50.0f;
-    }
-}
 
 void sendKeyEvent(int index) {
     // The pin order is physical: left, top, right, bottom. Rotate its logical
@@ -83,6 +57,17 @@ void sendKeyEvent(int index) {
     AnyKeyPress = true;
     wakeUpScreen();
 }
+
+void sendButtonEvent(int index) {
+    if (index < 4) {
+        sendKeyEvent(index);
+        return;
+    }
+    if (index == 4) SelPress = true;
+    else EscPress = true;
+    AnyKeyPress = true;
+    wakeUpScreen();
+}
 } // namespace
 
 void _setup_gpio() {
@@ -91,8 +76,8 @@ void _setup_gpio() {
     bruceConfigPins.irRx = GPIO_NUM_NC;
     bruceConfigPins.rfTx = GPIO_NUM_NC;
     bruceConfigPins.rfRx = GPIO_NUM_NC;
-    bruceConfigPins.i2c_bus = {(gpio_num_t)21, (gpio_num_t)22};
-    bruceConfigPins.sys_i2c = {(gpio_num_t)21, (gpio_num_t)22};
+    bruceConfigPins.i2c_bus = {(gpio_num_t)GPIO_NUM_NC, (gpio_num_t)GPIO_NUM_NC};
+    bruceConfigPins.sys_i2c = {(gpio_num_t)GPIO_NUM_NC, (gpio_num_t)GPIO_NUM_NC};
     bruceConfigPins.uart_bus = {(gpio_num_t)GPIO_NUM_NC, (gpio_num_t)GPIO_NUM_NC};
     bruceConfigPins.gps_bus = {(gpio_num_t)GPIO_NUM_NC, (gpio_num_t)GPIO_NUM_NC};
     bruceConfigPins.badusb_bus = {(gpio_num_t)GPIO_NUM_NC, (gpio_num_t)GPIO_NUM_NC};
@@ -101,20 +86,44 @@ void _setup_gpio() {
         (gpio_num_t)GPIO_NUM_NC, (gpio_num_t)GPIO_NUM_NC, (gpio_num_t)GPIO_NUM_NC,
         (gpio_num_t)GPIO_NUM_NC, (gpio_num_t)GPIO_NUM_NC
     };
+    // NRF24L01+PA+LNA on its own HSPI bus: sck 22, miso 34, mosi 21, cs 15, ce 2.
     bruceConfigPins.NRF24_bus = {
-        (gpio_num_t)GPIO_NUM_NC, (gpio_num_t)GPIO_NUM_NC, (gpio_num_t)GPIO_NUM_NC,
-        (gpio_num_t)GPIO_NUM_NC, (gpio_num_t)GPIO_NUM_NC
+        (gpio_num_t)22, (gpio_num_t)34, (gpio_num_t)21, (gpio_num_t)15, (gpio_num_t)2
     };
     pinMode(kBootPin, INPUT_PULLUP);
     pinMode(kBacklightPin, OUTPUT);
     pinMode(kIrTxPin, OUTPUT);
     digitalWrite(kIrTxPin, LOW);
-    calibrateCapacitiveKeys();
+    for (int i = 0; i < 6; ++i) { pinMode(kButtonPins[i], INPUT_PULLUP); }
 }
 
 void _post_setup_gpio() {
     hal_bright_attach(kBacklightPin);
     hal_bright_set(kBacklightPin, 100);
+
+    // An earlier build persisted the wrong NRF24 pins (the display bus, 18/19/23)
+    // into /brucePins.conf, and that file overrides the board defaults at boot.
+    // Migrate exactly that stale set to the real HSPI wiring once.
+    if (bruceConfigPins.NRF24_bus.sck == (gpio_num_t)18 &&
+        bruceConfigPins.NRF24_bus.miso == (gpio_num_t)19 &&
+        bruceConfigPins.NRF24_bus.mosi == (gpio_num_t)23) {
+        bruceConfigPins.NRF24_bus = {
+            (gpio_num_t)22, (gpio_num_t)34, (gpio_num_t)21, (gpio_num_t)15, (gpio_num_t)2
+        };
+        bruceConfigPins.saveFile();
+    }
+
+    // NRF24 owns GPIO21/22 on this board (HSPI MOSI/SCK). An older config may
+    // still have the system/ Grove I2C bus on the same pins, which would fight
+    // the radio, so clear it once and persist.
+    const bool i2cOnNrf =
+        (bruceConfigPins.i2c_bus.sda == (gpio_num_t)21 && bruceConfigPins.i2c_bus.scl == (gpio_num_t)22) ||
+        (bruceConfigPins.i2c_bus.sda == (gpio_num_t)22 && bruceConfigPins.i2c_bus.scl == (gpio_num_t)21);
+    if (i2cOnNrf) {
+        bruceConfigPins.i2c_bus = {(gpio_num_t)GPIO_NUM_NC, (gpio_num_t)GPIO_NUM_NC};
+        bruceConfigPins.sys_i2c = {(gpio_num_t)GPIO_NUM_NC, (gpio_num_t)GPIO_NUM_NC};
+        bruceConfigPins.saveFile();
+    }
 }
 
 void _setBrightness(uint8_t percent) { hal_bright_set(kBacklightPin, percent); }
@@ -140,24 +149,19 @@ void InputHandler(void) {
         }
     }
 
-    for (int i = 0; i < 4; ++i) {
-        const int value = readTouchMedian(kTouchPins[i]);
-        const int threshold = max(5, (int)(touchBaseline[i] * 0.48f));
-        if (value >= 2 && value < threshold) {
-            if (touchDebounce[i] < 8) ++touchDebounce[i];
-            if (touchDebounce[i] == 3 && !touchLatched[i] && now - touchReleasedAt[i] > 220) {
-                touchLatched[i] = true;
-                sendKeyEvent(i);
-            }
-        } else {
-            touchDebounce[i] = 0;
-            if (touchLatched[i] && value > threshold + 5) {
-                touchLatched[i] = false;
-                touchReleasedAt[i] = now;
-            } else if (!touchLatched[i] && value > touchBaseline[i] * 0.75f) {
-                touchBaseline[i] = touchBaseline[i] * 0.985f + (float)value * 0.015f;
-            }
+    for (int i = 0; i < 6; ++i) {
+        const bool raw = digitalRead(kButtonPins[i]) == LOW;
+        ButtonState &st = buttons[i];
+        if (raw != st.raw) {
+            st.raw = raw;
+            st.changedAt = now;
         }
+
+        // Plain debounce: the buttons are soldered now, so the aggressive
+        // periodic-noise detector is gone and short taps stay responsive.
+        if (now - st.changedAt < kDebounceMs || raw == st.stable) continue;
+        st.stable = raw;
+        if (raw) sendButtonEvent(i);
     }
 }
 

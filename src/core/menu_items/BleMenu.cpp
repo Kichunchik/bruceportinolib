@@ -57,17 +57,34 @@ void BleMenu::setBleNameMenu() {
 
 void BleMenu::drawIcon(float scale) {
     clearIconArea();
-    const int halfH = max(12, (int)(scale * 25));
-    const int halfW = max(8, (int)(scale * 15));
-    const int stroke = max(1, (int)(scale * 2.2f));
+    const int halfH = max(14, (int)(scale * 26));
+    const int halfW = max(10, (int)(scale * 20));
+    const int stroke = max(2, (int)(scale * 3.0f));
     const int cx = iconCenterX;
     const int cy = iconCenterY;
     const int color = bruceConfig.priColor;
 
-    // Compact, right-facing Bluetooth rune with balanced strokes.
-    tft.drawWideLine(cx, cy - halfH, cx, cy + halfH, stroke, color, color);
-    tft.drawWideLine(cx, cy - halfH, cx + halfW, cy - halfH / 3, stroke, color, color);
-    tft.drawWideLine(cx + halfW, cy - halfH / 3, cx, cy + halfH / 3, stroke, color, color);
-    tft.drawWideLine(cx, cy + halfH / 3, cx + halfW, cy + halfH, stroke, color, color);
-    tft.drawWideLine(cx + halfW, cy + halfH, cx, cy - halfH, stroke, color, color);
+    // Correct Bluetooth rune: vertical stave plus two chevrons meeting at the
+    // middle. The previous version put the middle joint below centre and ran
+    // the last diagonal back to the top, which is why half the glyph looked
+    // collapsed onto the other half.
+    const int topX = cx, topY = cy - halfH;
+    const int botX = cx, botY = cy + halfH;
+    const int upX = cx + halfW, upY = cy - halfH / 2;
+    const int loX = cx + halfW, loY = cy + halfH / 2;
+    const int midX = cx, midY = cy;
+
+    tft.drawWideLine(topX, topY, upX, upY, stroke, color, color);
+    tft.drawWideLine(upX, upY, midX, midY, stroke, color, color);
+    tft.drawWideLine(midX, midY, loX, loY, stroke, color, color);
+    tft.drawWideLine(loX, loY, botX, botY, stroke, color, color);
+    tft.drawWideLine(topX, topY, botX, botY, stroke, color, color);
+
+    // Round joins hide the flat caps where the diagonals meet the stave.
+    const int r = max(1, stroke / 2);
+    tft.fillCircle(topX, topY, r, color);
+    tft.fillCircle(upX, upY, r, color);
+    tft.fillCircle(midX, midY, r, color);
+    tft.fillCircle(loX, loY, r, color);
+    tft.fillCircle(botX, botY, r, color);
 }
