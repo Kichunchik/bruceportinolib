@@ -447,8 +447,9 @@ no source is lost. It lives outside `src/`, so Arduino never builds it.
 
 - Based on **Bruce** by pr3y and contributors — <https://github.com/pr3y/Bruce>.
 - JavaScript engine: **mquickjs** — <https://github.com/BruceDevices/mquickjs>.
-- Porting, tuning and debugging were assisted by AI tools: **OpenCode** (agent harness),
-  **DeepSeek** (model) and **Codex**.
 - The project is distributed under the **GNU AGPL-3.0** (see `LICENSE`), inherited from Bruce.
   Private backups are fine; if you distribute binaries based on this code, the AGPL requires
   making the corresponding source available.
+
+
+
