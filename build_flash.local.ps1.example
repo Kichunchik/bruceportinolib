@@ -1,0 +1,12 @@
+# Personal defaults for build_flash.ps1.
+#
+# Copy this file to build_flash.local.ps1 (same folder). It is git-ignored, so
+# your paths never end up in the repository. In the dialog these values are
+# offered as the suggested answers; with -NoPrompt they are used directly.
+# Everything is optional.
+#
+# $LocalSketch      = 'C:\Projects\BruceESP32'
+# $LocalPort        = 'COM5'
+# $LocalCli         = 'C:\Program Files\Arduino IDE\resources\app\lib\backend\resources\arduino-cli.exe'
+# $LocalLibs        = 'C:\Users\you\Documents\Arduino\libraries'
+# $LocalUploadSpeed = '921600'

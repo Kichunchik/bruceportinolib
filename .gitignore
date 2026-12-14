@@ -13,3 +13,8 @@ Thumbs.db
 desktop.ini
 *.bak
 *.orig
+
+# Machine-local build defaults (ports, paths). See build_flash.local.ps1.example.
+build_flash.local.ps1
+.build-test
+.build-probe
